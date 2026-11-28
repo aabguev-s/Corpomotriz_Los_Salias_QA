@@ -9,7 +9,7 @@ import { Producto } from '../model/producto';
 })
 export class ProveedorService {
 
-  private urlBase = 'http://localhost:8080/proveedores';
+  private urlBase = '/api/proveedores';
   private clienteHttp = inject(HttpClient);
 
   ObtenerProveedoresLista(): Observable<Proveedor[]> {

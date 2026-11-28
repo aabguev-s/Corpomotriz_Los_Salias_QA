@@ -32,7 +32,7 @@ export interface LoginResponse {
 })
 export class UsuarioService {
 
-  private apiUrl = 'http://localhost:8080/usuarios';
+  private apiUrl = '/api/usuarios';
 
   private usuarioSubject = new BehaviorSubject<Usuario | null>(null);
   usuario$ = this.usuarioSubject.asObservable();
@@ -50,7 +50,7 @@ export class UsuarioService {
 
   login(email: string, contrasena: string): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(
-      'http://localhost:8080/auth/login',
+      '/api/auth/login',
       { email, contrasena },
       { headers: { 'Content-Type': 'application/json' } }
     );

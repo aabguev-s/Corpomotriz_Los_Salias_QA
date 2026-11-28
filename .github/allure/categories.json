@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Security Control Failures (Detected Defects)",
+    "matchedStatuses": ["failed"],
+    "messageRegex": ".*"
+  },
+  {
+    "name": "Environment / Context Errors",
+    "matchedStatuses": ["broken"],
+    "traceRegex": ".*(ApplicationContext|CommunicationsException|ConnectException|SQLNonTransientConnectionException).*"
+  },
+  {
+    "name": "Unhandled Runtime Exceptions",
+    "matchedStatuses": ["broken"]
+  }
+]

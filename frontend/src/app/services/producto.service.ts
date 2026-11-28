@@ -10,7 +10,7 @@ import { Proveedor } from '../model/proveedor';
 
 export class ProductoService {
 
-  private urlBase = 'http://localhost:8080/productos';
+  private urlBase = '/api/productos';
   private clienteHttp = inject(HttpClient);
 
   obtenerProductosLista(): Observable<Producto[]> {
@@ -22,7 +22,7 @@ export class ProductoService {
   }
 
   getProductoById(id: number) {
-    return this.clienteHttp.get<Producto>(`http://localhost:8080/productos/${id}`);
+    return this.clienteHttp.get<Producto>(`${this.urlBase}/${id}`);
   }
 
   actualizarProducto(id: number, producto: ProductoCrearDTO): Observable<Producto> {
@@ -34,11 +34,11 @@ export class ProductoService {
   }
 
   obtenerProveedores(): Observable<Proveedor[]> {
-    return this.clienteHttp.get<Proveedor[]>('http://localhost:8080/proveedores');
+    return this.clienteHttp.get<Proveedor[]>('/api/proveedores');
   }
 
   obtenerProductosPorProveedor(proveedorId: number): Observable<Producto[]> {
-    return this.clienteHttp.get<Producto[]>(`http://localhost:8080/proveedores/detalle/${proveedorId}/productos`);
+    return this.clienteHttp.get<Producto[]>(`/api/proveedores/detalle/${proveedorId}/productos`);
   }
 
 }

@@ -8,7 +8,7 @@ import { PagoResponse, PagoRequest } from '../model/pagos';
 })
 export class PagosService {
 
-  private urlBase = 'http://localhost:8080/pagos';
+  private urlBase = '/api/pagos';
   private clienteHttp = inject(HttpClient);
 
   obtenerPagosLista(): Observable<PagoResponse[]> {
