@@ -42,5 +42,30 @@ services:
       - backend
     restart: unless-stopped
 
+  grafana:
+    image: grafana/grafana-oss:latest
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/qa-governance-demo-editable.json
+      GF_INSTALL_PLUGINS: yesoreyeram-infinity-datasource,grafana-googlesheets-datasource
+      # Provisioning variables for QA ecosystem datasources
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      JIRA_BASE_URL: ${JIRA_BASE_URL:-https://your-team.atlassian.net}
+      JIRA_USER_EMAIL: ${JIRA_USER_EMAIL:-}
+      JIRA_API_TOKEN: ${JIRA_API_TOKEN:-}
+      ALLURE_PAGES_URL: ${ALLURE_PAGES_URL:-https://aabguev-s.github.io/Corpomotriz_Los_Salias_QA}
+      GOOGLE_SHEETS_API_KEY: ${GOOGLE_SHEETS_API_KEY:-}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    restart: unless-stopped
+
 volumes:
   mysql_data:
+  grafana_data:

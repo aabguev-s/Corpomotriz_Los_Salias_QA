@@ -1,0 +1,194 @@
+{
+  "uid": "qa-live-integrations",
+  "title": "QA Live Integrations (Jira · SonarQube · Allure · Google Sheets)",
+  "description": "Tablero editable conectado a las APIs reales del ecosistema: SonarQube Cloud (aabguev-s_Corpomotriz_Los_Salias_QA), Allure Reports (GitHub Pages), Jira Cloud (ADLCDSQ) y Google Sheets (IEEE 1061).",
+  "tags": ["qa", "live", "jira", "sonarqube", "allure", "google-sheets", "editable"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "5m",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "jira_base_url",
+        "label": "Jira Base URL",
+        "type": "textbox",
+        "current": { "text": "https://your-team.atlassian.net", "value": "https://your-team.atlassian.net" },
+        "query": "https://your-team.atlassian.net"
+      },
+      {
+        "name": "jira_project",
+        "label": "Jira Project Key",
+        "type": "textbox",
+        "current": { "text": "ADLCDSQ", "value": "ADLCDSQ" },
+        "query": "ADLCDSQ"
+      },
+      {
+        "name": "allure_base_url",
+        "label": "Allure GitHub Pages URL",
+        "type": "textbox",
+        "current": { "text": "https://aabguev-s.github.io/Corpomotriz_Los_Salias_QA", "value": "https://aabguev-s.github.io/Corpomotriz_Los_Salias_QA" },
+        "query": "https://aabguev-s.github.io/Corpomotriz_Los_Salias_QA"
+      },
+      {
+        "name": "google_sheet_id",
+        "label": "Google Sheet ID (IEEE 1061)",
+        "type": "textbox",
+        "current": { "text": "PASTE_SPREADSHEET_ID_HERE", "value": "PASTE_SPREADSHEET_ID_HERE" },
+        "query": "PASTE_SPREADSHEET_ID_HERE"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "Cómo conectar tus datos en vivo",
+      "gridPos": { "h": 3, "w": 24, "x": 0, "y": 0 },
+      "options": {
+        "mode": "markdown",
+        "content": "**Conexiones activas:** **SonarQube Cloud** y **Allure (GitHub Pages)** funcionan de inmediato si el repositorio/proyecto es público. Para **Jira Cloud (`ADLCDSQ`)** y **Google Sheets**, configura las variables en `.env` (ver `GRAFANA.md`) y ajusta las variables superiores (`Jira Base URL`, `Google Sheet ID`)."
+      }
+    },
+    {
+      "id": 2,
+      "type": "row",
+      "title": "1. SonarQube Cloud — Calidad Estática (En Vivo)",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 3 }
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Métricas SonarQube Cloud (aabguev-s_Corpomotriz_Los_Salias_QA)",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "sonarqube-cloud" },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 4 },
+      "fieldConfig": {
+        "defaults": { "custom": { "filterable": true } },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://sonarcloud.io/api/measures/component?component=aabguev-s_Corpomotriz_Los_Salias_QA&metricKeys=alert_status,coverage,bugs,vulnerabilities,code_smells,sqale_index,duplicated_lines_density,security_hotspots",
+          "url_options": { "method": "GET", "data": "" },
+          "root_selector": "component.measures",
+          "columns": [
+            { "selector": "metric", "text": "Métrica SonarQube", "type": "string" },
+            { "selector": "value", "text": "Valor Actual", "type": "string" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "Allure Reports — Resumen Última Ejecución (GitHub Pages)",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "allure-reports" },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 4 },
+      "fieldConfig": {
+        "defaults": { "custom": { "filterable": true } },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${allure_base_url}/widgets/summary.json",
+          "url_options": { "method": "GET", "data": "" },
+          "root_selector": "statistic",
+          "columns": [
+            { "selector": "total", "text": "Total", "type": "number" },
+            { "selector": "passed", "text": "Passed", "type": "number" },
+            { "selector": "failed", "text": "Failed", "type": "number" },
+            { "selector": "broken", "text": "Broken", "type": "number" },
+            { "selector": "skipped", "text": "Skipped", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "row",
+      "title": "2. Jira Cloud (ADLCDSQ) — Defectos y Hallazgos (REST API v3)",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 11 }
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "Issues en Jira Cloud ($jira_project)",
+      "description": "Requiere JIRA_BASE_URL, JIRA_USER_EMAIL y JIRA_API_TOKEN configurados en .env o en el datasource Jira-Cloud.",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "jira-cloud" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 12 },
+      "fieldConfig": {
+        "defaults": { "custom": { "filterable": true } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Clave" }, "properties": [{ "id": "custom.width", "value": 120 }] }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${jira_base_url}/rest/api/3/search/jql?jql=project%3D${jira_project}%20ORDER%20BY%20updated%20DESC&maxResults=50&fields=summary,status,priority,issuetype,assignee,updated",
+          "url_options": { "method": "GET", "data": "" },
+          "root_selector": "issues",
+          "columns": [
+            { "selector": "key", "text": "Clave", "type": "string" },
+            { "selector": "fields.issuetype.name", "text": "Tipo", "type": "string" },
+            { "selector": "fields.summary", "text": "Resumen", "type": "string" },
+            { "selector": "fields.priority.name", "text": "Prioridad", "type": "string" },
+            { "selector": "fields.status.name", "text": "Estado", "type": "string" },
+            { "selector": "fields.assignee.displayName", "text": "Responsable", "type": "string" },
+            { "selector": "fields.updated", "text": "Actualizado", "type": "timestamp" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "row",
+      "title": "3. Google Sheets — Tablas del Líder de Métricas QA (IEEE 1061 / PAC)",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 20 }
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Tabla de Métricas desde Google Sheets (IEEE 1061)",
+      "description": "Pega el Spreadsheet ID en la variable superior y edita el rango (ej. Hoja1!A1:G30) según el documento de Google Drive.",
+      "datasource": { "type": "grafana-googlesheets-datasource", "uid": "google-sheets-qa" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 21 },
+      "fieldConfig": {
+        "defaults": { "custom": { "filterable": true } },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "spreadsheet": "${google_sheet_id}",
+          "range": "A1:G30",
+          "cacheDurationSeconds": 300,
+          "useTimeFilter": false
+        }
+      ]
+    }
+  ]
+}

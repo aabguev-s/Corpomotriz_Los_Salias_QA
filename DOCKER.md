@@ -11,6 +11,7 @@ docker compose up --build
 - Aplicación: <http://localhost:4200>
 - API del backend: <http://localhost:8080>
 - MySQL: `localhost:3306` (usuario `root`)
+- Grafana (Métricas QA): <http://localhost:3000> (usuario `admin` / contraseña `admin` — ver [GRAFANA.md](./GRAFANA.md))
 
 La primera inicialización crea `repuestos_db` e importa el esquema de `database/init/001_schema.sql`. Los datos de MySQL persisten en el volumen `mysql_data`; el script de inicialización no vuelve a ejecutarse sobre una base ya creada.
 

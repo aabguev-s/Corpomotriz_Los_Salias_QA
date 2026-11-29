@@ -1,0 +1,445 @@
+{
+  "uid": "qa-governance-demo",
+  "title": "QA Governance & ISO/IEC 25010 (Editable Demo)",
+  "description": "Dashboard editable de demostración para el líder de métricas QA: tablas IEEE 1061, defectos IEEE 1044 (Jira ADLCDSQ), cobertura SonarQube Cloud y resultados Allure CI/CD.",
+  "tags": ["qa", "iso-25010", "ieee-1061", "ieee-1044", "demo", "editable"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "Guía Rápida — Modo Demostración Editable",
+      "gridPos": { "h": 3, "w": 24, "x": 0, "y": 0 },
+      "options": {
+        "mode": "markdown",
+        "content": "**Ecosistema QA · Corpomotriz Los Salias (ISO/IEC 25010)** — Este tablero usa datos de demostración integrados (`QA-Demo-Inline`) para funcionar de inmediato sin credenciales. **Haz clic en el menú (`⋮`) → `Edit` en cualquier panel** para editar tablas, umbrales o cambiar el datasource a `Google-Sheets-QA`, `Jira-Cloud`, `SonarQube-Cloud` o `Allure-Reports`."
+      }
+    },
+    {
+      "id": 2,
+      "type": "row",
+      "title": "1. Resumen de Calidad ISO/IEC 25010",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 3 }
+    },
+    {
+      "id": 3,
+      "type": "gauge",
+      "title": "Adecuación Funcional (Pass Rate)",
+      "description": "Porcentaje de pruebas funcionales aprobadas (JUnit 5 + Karma + Postman)",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "qa-demo-inline" },
+      "gridPos": { "h": 5, "w": 5, "x": 0, "y": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 80 },
+              { "color": "green", "value": 95 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/^valor$/", "values": false },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "inline",
+          "parser": "backend",
+          "format": "table",
+          "data": "[{\"caracteristica\":\"Adecuación Funcional\",\"valor\":96.4}]",
+          "columns": [
+            { "selector": "caracteristica", "text": "caracteristica", "type": "string" },
+            { "selector": "valor", "text": "valor", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Eficiencia de Desempeño (JMeter p95)",
+      "description": "Objetivo ISO/IEC 25010: tiempo de respuesta < 5s",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "qa-demo-inline" },
+      "gridPos": { "h": 5, "w": 5, "x": 5, "y": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 3.5 },
+              { "color": "red", "value": 5 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/^p95_segundos$/", "values": false }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "inline",
+          "parser": "backend",
+          "format": "table",
+          "data": "[{\"metrica\":\"Tiempo Respuesta p95\",\"p95_segundos\":1.42}]",
+          "columns": [
+            { "selector": "metrica", "text": "metrica", "type": "string" },
+            { "selector": "p95_segundos", "text": "p95_segundos", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Seguridad (Vulnerabilidades Críticas)",
+      "description": "Hallazgos críticos de SonarQube Cloud + Control de Acceso",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "qa-demo-inline" },
+      "gridPos": { "h": 5, "w": 4, "x": 10, "y": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 },
+              { "color": "red", "value": 3 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/^criticas$/", "values": false }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "inline",
+          "parser": "backend",
+          "format": "table",
+          "data": "[{\"metrica\":\"Vulnerabilidades Críticas\",\"criticas\":0}]",
+          "columns": [
+            { "selector": "metrica", "text": "metrica", "type": "string" },
+            { "selector": "criticas", "text": "criticas", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "gauge",
+      "title": "Mantenibilidad (Cobertura JaCoCo/LCOV)",
+      "description": "Cobertura combinada de pruebas backend y frontend",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "qa-demo-inline" },
+      "gridPos": { "h": 5, "w": 5, "x": 14, "y": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 60 },
+              { "color": "green", "value": 80 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/^cobertura$/", "values": false },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "inline",
+          "parser": "backend",
+          "format": "table",
+          "data": "[{\"metrica\":\"Cobertura Total\",\"cobertura\":82.5}]",
+          "columns": [
+            { "selector": "metrica", "text": "metrica", "type": "string" },
+            { "selector": "cobertura", "text": "cobertura", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Fiabilidad (Defectos Abiertos)",
+      "description": "Defectos abiertos en Jira Cloud (ADLCDSQ) clasificados IEEE 1044",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "qa-demo-inline" },
+      "gridPos": { "h": 5, "w": 5, "x": 19, "y": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 3 },
+              { "color": "red", "value": 8 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/^abiertos$/", "values": false }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "inline",
+          "parser": "backend",
+          "format": "table",
+          "data": "[{\"metrica\":\"Defectos Abiertos\",\"abiertos\":4}]",
+          "columns": [
+            { "selector": "metrica", "text": "metrica", "type": "string" },
+            { "selector": "abiertos", "text": "abiertos", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "row",
+      "title": "2. Tabla de Métricas IEEE 1061 (Editable / Modelo Google Sheets PAC)",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 9 }
+    },
+    {
+      "id": 9,
+      "type": "table",
+      "title": "Matriz de Métricas IEEE 1061 — ISO/IEC 25010 (Editable)",
+      "description": "Estructura equivalente a la hoja de cálculo del líder de métricas QA en Google Drive. Puedes editar los valores inline para demos o cambiar el datasource a Google-Sheets-QA.",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "qa-demo-inline" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 10 },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Estado" },
+            "properties": [
+              { "id": "custom.cellOptions", "value": { "type": "color-background" } },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "CUMPLE": { "color": "green", "index": 0 },
+                      "ATENCION": { "color": "orange", "index": 1 },
+                      "CRITICO": { "color": "red", "index": 2 }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "ID" },
+            "properties": [{ "id": "custom.width", "value": 90 }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Estado" },
+            "properties": [{ "id": "custom.width", "value": 110 }]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "footer": { "show": false }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "inline",
+          "parser": "backend",
+          "format": "table",
+          "data": "[\n  {\"ID\":\"M-01\",\"Caracteristica_ISO\":\"Adecuación Funcional\",\"Metrica_IEEE_1061\":\"Tasa de Éxito de Pruebas (Pass Rate)\",\"Fuente\":\"Allure / JUnit 5 / Karma\",\"Valor_Actual\":\"96.4%\",\"Umbral_Meta\":\">= 95%\",\"Estado\":\"CUMPLE\"},\n  {\"ID\":\"M-02\",\"Caracteristica_ISO\":\"Adecuación Funcional\",\"Metrica_IEEE_1061\":\"Cobertura de Requisitos Funcionales\",\"Fuente\":\"Jira Cloud (ADLCDSQ)\",\"Valor_Actual\":\"92.0%\",\"Umbral_Meta\":\">= 90%\",\"Estado\":\"CUMPLE\"},\n  {\"ID\":\"M-03\",\"Caracteristica_ISO\":\"Eficiencia de Desempeño\",\"Metrica_IEEE_1061\":\"Tiempo de Respuesta Promedio (p95)\",\"Fuente\":\"JMeter\",\"Valor_Actual\":\"1.42 s\",\"Umbral_Meta\":\"< 5.0 s\",\"Estado\":\"CUMPLE\"},\n  {\"ID\":\"M-04\",\"Caracteristica_ISO\":\"Seguridad\",\"Metrica_IEEE_1061\":\"Vulnerabilidades Críticas / Bloqueantes\",\"Fuente\":\"SonarQube Cloud\",\"Valor_Actual\":\"0\",\"Umbral_Meta\":\"0\",\"Estado\":\"CUMPLE\"},\n  {\"ID\":\"M-05\",\"Caracteristica_ISO\":\"Mantenibilidad\",\"Metrica_IEEE_1061\":\"Cobertura de Código (JaCoCo + LCOV)\",\"Fuente\":\"SonarQube Cloud\",\"Valor_Actual\":\"82.5%\",\"Umbral_Meta\":\">= 80%\",\"Estado\":\"CUMPLE\"},\n  {\"ID\":\"M-06\",\"Caracteristica_ISO\":\"Mantenibilidad\",\"Metrica_IEEE_1061\":\"Índice de Deuda Técnica\",\"Fuente\":\"SonarQube Cloud\",\"Valor_Actual\":\"4.8%\",\"Umbral_Meta\":\"<= 5.0%\",\"Estado\":\"ATENCION\"},\n  {\"ID\":\"M-07\",\"Caracteristica_ISO\":\"Fiabilidad\",\"Metrica_IEEE_1061\":\"Densidad de Defectos (IEEE 1044)\",\"Fuente\":\"Jira Cloud (ADLCDSQ)\",\"Valor_Actual\":\"1.8 / KLOC\",\"Umbral_Meta\":\"<= 2.0 / KLOC\",\"Estado\":\"CUMPLE\"},\n  {\"ID\":\"M-08\",\"Caracteristica_ISO\":\"Fiabilidad\",\"Metrica_IEEE_1061\":\"Tasa de Resolución de Defectos Altos\",\"Fuente\":\"Jira Cloud (ADLCDSQ)\",\"Valor_Actual\":\"75.0%\",\"Umbral_Meta\":\">= 85%\",\"Estado\":\"ATENCION\"}\n]",
+          "columns": [
+            { "selector": "ID", "text": "ID", "type": "string" },
+            { "selector": "Caracteristica_ISO", "text": "Característica ISO 25010", "type": "string" },
+            { "selector": "Metrica_IEEE_1061", "text": "Métrica IEEE 1061", "type": "string" },
+            { "selector": "Fuente", "text": "Fuente", "type": "string" },
+            { "selector": "Valor_Actual", "text": "Valor Actual", "type": "string" },
+            { "selector": "Umbral_Meta", "text": "Umbral Meta", "type": "string" },
+            { "selector": "Estado", "text": "Estado", "type": "string" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "row",
+      "title": "3. Defectos IEEE 1044 (Jira Cloud ADLCDSQ) y Tendencia CI/CD",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 18 }
+    },
+    {
+      "id": 11,
+      "type": "piechart",
+      "title": "Defectos por Severidad (IEEE 1044)",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "qa-demo-inline" },
+      "gridPos": { "h": 7, "w": 8, "x": 0, "y": 19 },
+      "options": {
+        "pieType": "donut",
+        "legend": { "displayMode": "table", "placement": "right", "values": ["value", "percent"] },
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": true }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "inline",
+          "parser": "backend",
+          "format": "table",
+          "data": "[{\"Severidad\":\"Crítico\",\"Cantidad\":1},{\"Severidad\":\"Alto\",\"Cantidad\":3},{\"Severidad\":\"Medio\",\"Cantidad\":6},{\"Severidad\":\"Bajo\",\"Cantidad\":4}]",
+          "columns": [
+            { "selector": "Severidad", "text": "Severidad", "type": "string" },
+            { "selector": "Cantidad", "text": "Cantidad", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Registro de Hallazgos y Defectos (Jira ADLCDSQ — Demo)",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "qa-demo-inline" },
+      "gridPos": { "h": 7, "w": 16, "x": 8, "y": 19 },
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "filterable": true }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Severidad" },
+            "properties": [
+              { "id": "custom.cellOptions", "value": { "type": "color-background" } },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Crítico": { "color": "red", "index": 0 },
+                      "Alto": { "color": "orange", "index": 1 },
+                      "Medio": { "color": "yellow", "index": 2 },
+                      "Bajo": { "color": "blue", "index": 3 }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "inline",
+          "parser": "backend",
+          "format": "table",
+          "data": "[\n  {\"Clave\":\"ADLCDSQ-14\",\"Resumen\":\"Validación de stock negativo en actualización de inventario\",\"Severidad\":\"Crítico\",\"Estado\":\"En Progreso\",\"Componente\":\"Backend API\"},\n  {\"Clave\":\"ADLCDSQ-18\",\"Resumen\":\"Token JWT no invalida sesión tras cambio de contraseña\",\"Severidad\":\"Alto\",\"Estado\":\"Por Hacer\",\"Componente\":\"Seguridad\"},\n  {\"Clave\":\"ADLCDSQ-21\",\"Resumen\":\"Mensaje de error genérico en formulario de proveedores\",\"Severidad\":\"Medio\",\"Estado\":\"En Revisión\",\"Componente\":\"Frontend Angular\"},\n  {\"Clave\":\"ADLCDSQ-24\",\"Resumen\":\"Paginación lenta con >500 repuestos en catálogo\",\"Severidad\":\"Alto\",\"Estado\":\"En Progreso\",\"Componente\":\"Base de Datos\"},\n  {\"Clave\":\"ADLCDSQ-27\",\"Resumen\":\"Alineación de tabla de reportes en pantallas móviles\",\"Severidad\":\"Bajo\",\"Estado\":\"Resuelto\",\"Componente\":\"Frontend Angular\"}\n]",
+          "columns": [
+            { "selector": "Clave", "text": "Clave Jira", "type": "string" },
+            { "selector": "Resumen", "text": "Resumen", "type": "string" },
+            { "selector": "Severidad", "text": "Severidad", "type": "string" },
+            { "selector": "Estado", "text": "Estado", "type": "string" },
+            { "selector": "Componente", "text": "Componente", "type": "string" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "barchart",
+      "title": "Evolución de Ejecuciones CI/CD (Allure — Últimos Builds)",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "qa-demo-inline" },
+      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 26 },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Passed" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }] },
+          { "matcher": { "id": "byName", "options": "Failed" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }] },
+          { "matcher": { "id": "byName", "options": "Broken" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }] }
+        ]
+      },
+      "options": {
+        "stacking": "normal",
+        "xTickLabelRotation": 0,
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "inline",
+          "parser": "backend",
+          "format": "table",
+          "data": "[\n  {\"Build\":\"Build #10\",\"Passed\":42,\"Failed\":5,\"Broken\":2},\n  {\"Build\":\"Build #11\",\"Passed\":46,\"Failed\":3,\"Broken\":1},\n  {\"Build\":\"Build #12\",\"Passed\":49,\"Failed\":2,\"Broken\":0},\n  {\"Build\":\"Build #13\",\"Passed\":52,\"Failed\":1,\"Broken\":1},\n  {\"Build\":\"Build #14\",\"Passed\":54,\"Failed\":2,\"Broken\":0},\n  {\"Build\":\"Build #15\",\"Passed\":56,\"Failed\":1,\"Broken\":0}\n]",
+          "columns": [
+            { "selector": "Build", "text": "Build", "type": "string" },
+            { "selector": "Passed", "text": "Passed", "type": "number" },
+            { "selector": "Failed", "text": "Failed", "type": "number" },
+            { "selector": "Broken", "text": "Broken", "type": "number" }
+          ]
+        }
+      ]
+    }
+  ]
+}

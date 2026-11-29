@@ -1,0 +1,73 @@
+apiVersion: 1
+
+datasources:
+  # 1. Zero-config inline JSON/CSV datasource for immediate offline/demo dashboards
+  - name: QA-Demo-Inline
+    uid: qa-demo-inline
+    type: yesoreyeram-infinity-datasource
+    access: proxy
+    isDefault: true
+    editable: true
+    jsonData:
+      global_queries: []
+
+  # 2. Jira Cloud REST API v3 (ADLCDSQ) via free Infinity plugin
+  - name: Jira-Cloud
+    uid: jira-cloud
+    type: yesoreyeram-infinity-datasource
+    access: proxy
+    editable: true
+    jsonData:
+      auth_method: basicAuth
+      basicAuthUser: ${JIRA_USER_EMAIL}
+      allowedHosts:
+        - ${JIRA_BASE_URL}
+      customHeaders:
+        - key: Accept
+          value: application/json
+    secureJsonData:
+      basicAuthPassword: ${JIRA_API_TOKEN}
+
+  # 3. SonarQube Cloud API (public projects work without token; switch to Basic Auth in UI if private)
+  - name: SonarQube-Cloud
+    uid: sonarqube-cloud
+    type: yesoreyeram-infinity-datasource
+    access: proxy
+    editable: true
+    jsonData:
+      auth_method: none
+
+  # 4. Allure Reports on GitHub Pages (widgets/summary.json & history-trend.json)
+  - name: Allure-Reports
+    uid: allure-reports
+    type: yesoreyeram-infinity-datasource
+    access: proxy
+    editable: true
+    jsonData:
+      auth_method: none
+
+  # 5. Google Sheets (official free plugin for IEEE 1061 / PAC tables in Google Drive)
+  - name: Google-Sheets-QA
+    uid: google-sheets-qa
+    type: grafana-googlesheets-datasource
+    access: proxy
+    editable: true
+    jsonData:
+      authenticationType: key
+    secureJsonData:
+      apiKey: ${GOOGLE_SHEETS_API_KEY}
+
+  # 6. Application MySQL database (direct SQL access inside Docker network)
+  - name: MySQL-Repuestos
+    uid: mysql-repuestos
+    type: mysql
+    url: db:3306
+    user: root
+    editable: true
+    jsonData:
+      database: repuestos_db
+      maxOpenConns: 10
+      maxIdleConns: 5
+      connMaxLifetime: 14400
+    secureJsonData:
+      password: ${MYSQL_ROOT_PASSWORD}

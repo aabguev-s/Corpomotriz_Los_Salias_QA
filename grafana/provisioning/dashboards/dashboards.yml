@@ -1,0 +1,14 @@
+apiVersion: 1
+
+providers:
+  - name: QA Governance & Metrics
+    orgId: 1
+    folder: QA - ISO 25010
+    folderUid: qa-iso-25010
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false
