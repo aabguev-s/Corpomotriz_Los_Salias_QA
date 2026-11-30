@@ -57,15 +57,25 @@ jobs:
         working-directory: backend
         run: mvn -B test-compile
 
+      - name: Configure Docker API version for Testcontainers
+        run: echo "api.version=1.44" > ~/.docker-java.properties
+
       - name: Run backend tests (JUnit 5 + Testcontainers MySQL)
         id: test
         working-directory: backend
+        env:
+          DOCKER_API_VERSION: '1.44'
         run: mvn -B test
 
       - name: Generate JaCoCo coverage report
         if: always() && steps.compile.outcome == 'success'
         working-directory: backend
         run: mvn -B jacoco:report
+
+      - name: Verify JaCoCo coverage threshold (>= 15%)
+        if: always() && steps.compile.outcome == 'success'
+        working-directory: backend
+        run: mvn -B jacoco:check
 
       - name: Publish backend JUnit report
         if: always()
