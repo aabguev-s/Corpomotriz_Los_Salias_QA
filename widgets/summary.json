@@ -1,1 +1,1 @@
-{"reportName":"Corpomotriz Los Salias — Allure QA Report","testRuns":[],"statistic":{"failed":107,"broken":0,"skipped":22,"passed":54,"unknown":0,"total":183},"time":{"start":1795993809000,"stop":1795993835612,"duration":26612,"minDuration":0,"maxDuration":904,"sumDuration":4276}}
+{"reportName":"Corpomotriz Los Salias — Allure QA Report","testRuns":[],"statistic":{"failed":120,"broken":0,"skipped":0,"passed":63,"unknown":0,"total":183},"time":{"start":1796063610000,"stop":1796063661436,"duration":51436,"minDuration":0,"maxDuration":640,"sumDuration":5525}}
