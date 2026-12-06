@@ -1,1 +1,1 @@
-{"total":2,"items":[{"uid":"a06644148092f8afc6861fee35416662","name":"Security Control Failures (Detected Defects)","statistic":{"failed":100,"broken":0,"skipped":0,"passed":0,"unknown":0,"total":100}},{"uid":"8fb3a91ba5aaf9de24cc8a92edc82b5d","name":"Product defects","statistic":{"failed":20,"broken":0,"skipped":0,"passed":0,"unknown":0,"total":20}}]}
+{"total":1,"items":[{"uid":"a06644148092f8afc6861fee35416662","name":"Security Control Failures (Detected Defects)","statistic":{"failed":119,"broken":0,"skipped":0,"passed":0,"unknown":0,"total":119}}]}
