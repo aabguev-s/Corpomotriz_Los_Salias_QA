@@ -95,14 +95,6 @@ jobs:
           path: backend/target/classes
           retention-days: 1
 
-      - name: Upload backend test classes
-        if: always() && steps.compile.outcome == 'success'
-        uses: actions/upload-artifact@v4
-        with:
-          name: backend-test-classes
-          path: backend/target/test-classes
-          retention-days: 1
-
       - name: Upload backend Surefire reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -211,19 +203,6 @@ jobs:
         with:
           name: backend-classes
           path: backend/target/classes
-
-      - name: Download backend test classes
-        uses: actions/download-artifact@v4
-        with:
-          name: backend-test-classes
-          path: backend/target/test-classes
-
-      - name: Download backend Surefire reports
-        uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: backend-surefire-reports
-          path: backend/target/surefire-reports
 
       - name: Download backend JaCoCo coverage
         uses: actions/download-artifact@v4
