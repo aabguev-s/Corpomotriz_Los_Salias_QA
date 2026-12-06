@@ -1,0 +1,433 @@
+{
+  "uid": "ai-audit-governance",
+  "title": "AI Audit & Governance (ADLCDSQ · Supabase)",
+  "description": "Auditoría y gobernanza de sesiones de IA registradas por correo (aaronalfonsobg+ADLCDSQ@gmail.com) en Supabase (HTTPS REST API) para el proyecto Corpomotriz Los Salias QA.",
+  "tags": ["qa", "ai-audit", "governance", "supabase", "iso-25010", "adlcdsq"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 2,
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "1m",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "supabase_url",
+        "label": "Supabase Project URL",
+        "type": "textbox",
+        "current": {
+          "text": "https://fqljmasgrbpqdqzvrwdi.supabase.co",
+          "value": "https://fqljmasgrbpqdqzvrwdi.supabase.co"
+        },
+        "query": "https://fqljmasgrbpqdqzvrwdi.supabase.co"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "Pipeline de Auditoría de IA — Corpomotriz Los Salias QA (ADLCDSQ)",
+      "gridPos": { "h": 3, "w": 24, "x": 0, "y": 0 },
+      "options": {
+        "mode": "markdown",
+        "content": "**Flujo activo (HTTPS 443):** Correos enviados a `aaronalfonsobg+ADLCDSQ@gmail.com` → **AI Audit Agent** (validación de privacidad, trazabilidad Jira `ADLCDSQ`, verificación humana y riesgos) → **Supabase REST API (`Supabase-AI-Audit-REST`)** → **Grafana**."
+      }
+    },
+    {
+      "id": 2,
+      "type": "row",
+      "title": "1. KPIs de Gobernanza IA",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 3 }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Sesiones Auditadas",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{ "color": "blue", "value": null }]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_ai_audit_kpis?select=total_sessions",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [{ "selector": "total_sessions", "text": "Sesiones", "type": "number" }]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Tasa de Aprobación (PASSED)",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 70 },
+              { "color": "green", "value": 85 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_ai_audit_kpis?select=pass_rate_pct",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [{ "selector": "pass_rate_pct", "text": "PASSED %", "type": "number" }]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Cumplimiento Privacidad",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 90 },
+              { "color": "green", "value": 100 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_ai_audit_kpis?select=privacy_compliance_pct",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [{ "selector": "privacy_compliance_pct", "text": "Privacidad %", "type": "number" }]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Puntaje Promedio Auditoría",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 60 },
+              { "color": "green", "value": 85 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_ai_audit_kpis?select=avg_audit_score",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [{ "selector": "avg_audit_score", "text": "Score", "type": "number" }]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Aceptación Humana Prom.",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "orange", "value": null },
+              { "color": "green", "value": 60 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_ai_audit_kpis?select=avg_acceptance_rate_pct",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [{ "selector": "avg_acceptance_rate_pct", "text": "Aceptación %", "type": "number" }]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Riesgos Altos Sin Mitigar",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_ai_audit_kpis?select=unmitigated_high_risks",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [{ "selector": "unmitigated_high_risks", "text": "Riesgos Altos", "type": "number" }]
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "row",
+      "title": "2. Equipo QA y Uso de Herramientas",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 8 }
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Desempeño por Miembro QA",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 9 },
+      "fieldConfig": {
+        "defaults": { "custom": { "filterable": true } },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_ai_audit_by_member?select=*",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [
+            { "selector": "qa_member", "text": "Miembro QA", "type": "string" },
+            { "selector": "sessions_count", "text": "Sesiones", "type": "number" },
+            { "selector": "avg_audit_score", "text": "Score Prom.", "type": "number" },
+            { "selector": "avg_acceptance_rate_pct", "text": "Aceptación %", "type": "number" },
+            { "selector": "flagged_count", "text": "Flagged", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Acciones de IA por Plataforma",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 9 },
+      "fieldConfig": {
+        "defaults": { "custom": { "filterable": true } },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_ai_audit_tool_usage?select=*",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [
+            { "selector": "tool_platform", "text": "Plataforma", "type": "string" },
+            { "selector": "ai_role", "text": "Rol IA", "type": "string" },
+            { "selector": "action_count", "text": "Acciones", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "row",
+      "title": "3. Registro de Auditorías y Riesgos Observados",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 16 }
+    },
+    {
+      "id": 14,
+      "type": "table",
+      "title": "Registro Completo de Sesiones IA Auditadas",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 17 },
+      "fieldConfig": {
+        "defaults": { "custom": { "filterable": true } },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Estado" },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "PASSED": { "color": "green", "text": "PASSED" },
+                      "NEEDS_REVIEW": { "color": "yellow", "text": "NEEDS_REVIEW" },
+                      "FLAGGED": { "color": "red", "text": "FLAGGED" }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": { "type": "color-background" }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/ai_audit_sessions?select=session_date,jira_key,task_title,qa_member,ai_tool_model,audit_status,audit_score,privacy_checked,acceptance_rate,signoff_reviewer,audit_summary,transcript_url&order=email_received_at.desc&limit=100",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [
+            { "selector": "session_date", "text": "Fecha", "type": "string" },
+            { "selector": "jira_key", "text": "Jira", "type": "string" },
+            { "selector": "task_title", "text": "Tarea", "type": "string" },
+            { "selector": "qa_member", "text": "Miembro QA", "type": "string" },
+            { "selector": "ai_tool_model", "text": "Herramienta / Modelo", "type": "string" },
+            { "selector": "audit_status", "text": "Estado", "type": "string" },
+            { "selector": "audit_score", "text": "Score", "type": "number" },
+            { "selector": "privacy_checked", "text": "Privacidad OK", "type": "string" },
+            { "selector": "acceptance_rate", "text": "Aceptación %", "type": "number" },
+            { "selector": "signoff_reviewer", "text": "Aprobado por", "type": "string" },
+            { "selector": "audit_summary", "text": "Resumen Auditoría", "type": "string" },
+            { "selector": "transcript_url", "text": "Transcripción", "type": "string" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "table",
+      "title": "Sesiones Flagged / Requieren Revisión",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 26 },
+      "fieldConfig": {
+        "defaults": { "custom": { "filterable": true } },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_ai_audit_flagged?select=*",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [
+            { "selector": "session_date", "text": "Fecha", "type": "string" },
+            { "selector": "jira_key", "text": "Jira", "type": "string" },
+            { "selector": "qa_member", "text": "Miembro QA", "type": "string" },
+            { "selector": "audit_status", "text": "Estado", "type": "string" },
+            { "selector": "audit_score", "text": "Score", "type": "number" },
+            { "selector": "risk_count", "text": "Riesgos", "type": "number" },
+            { "selector": "audit_summary", "text": "Hallazgos", "type": "string" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "table",
+      "title": "Limitaciones, Errores y Riesgos Observados (Sección 6)",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 26 },
+      "fieldConfig": {
+        "defaults": { "custom": { "filterable": true } },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/ai_audit_risks?select=severity,category,mitigated,description,ai_audit_sessions(jira_key,qa_member)&order=created_at.desc&limit=100",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [
+            { "selector": "ai_audit_sessions.jira_key", "text": "Jira", "type": "string" },
+            { "selector": "severity", "text": "Severidad", "type": "string" },
+            { "selector": "category", "text": "Categoría", "type": "string" },
+            { "selector": "mitigated", "text": "Mitigado", "type": "string" },
+            { "selector": "description", "text": "Descripción", "type": "string" },
+            { "selector": "ai_audit_sessions.qa_member", "text": "Miembro QA", "type": "string" }
+          ]
+        }
+      ]
+    }
+  ]
+}
