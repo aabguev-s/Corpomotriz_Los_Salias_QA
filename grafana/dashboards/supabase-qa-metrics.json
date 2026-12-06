@@ -1,0 +1,470 @@
+{
+  "uid": "supabase-qa-metrics",
+  "title": "QA Metrics — Supabase Live (IEEE 1061 · D1/D3/D4/D8/D12)",
+  "description": "Tablero conectado en vivo a Supabase (QA_09) vía HTTPS PostgREST: métricas IEEE 1061 / ISO 25010 (D1 TCA, D3 Pareto, D4 DDM, D8 CRQ, D12 TRIA) y explorador interactivo de tablas.",
+  "tags": ["qa", "supabase", "ieee-1061", "iso-25010", "live", "editable"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "1m",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "supabase_url",
+        "label": "Supabase Project URL",
+        "type": "textbox",
+        "current": {
+          "text": "https://fqljmasgrbpqdqzvrwdi.supabase.co",
+          "value": "https://fqljmasgrbpqdqzvrwdi.supabase.co"
+        },
+        "query": "https://fqljmasgrbpqdqzvrwdi.supabase.co"
+      },
+      {
+        "name": "supabase_table",
+        "label": "Explorar Tabla Supabase",
+        "type": "custom",
+        "query": "qa_requisitos,qa_casos_prueba,qa_ejecuciones,qa_fallas,qa_modulos,qa_causas_raiz,qa_cobertura_requisito,qa_defectos,ai_audit_sessions",
+        "current": {
+          "selected": true,
+          "text": "qa_requisitos",
+          "value": "qa_requisitos"
+        },
+        "options": [
+          { "selected": true, "text": "qa_requisitos", "value": "qa_requisitos" },
+          { "selected": false, "text": "qa_casos_prueba", "value": "qa_casos_prueba" },
+          { "selected": false, "text": "qa_ejecuciones", "value": "qa_ejecuciones" },
+          { "selected": false, "text": "qa_fallas", "value": "qa_fallas" },
+          { "selected": false, "text": "qa_modulos", "value": "qa_modulos" },
+          { "selected": false, "text": "qa_causas_raiz", "value": "qa_causas_raiz" },
+          { "selected": false, "text": "qa_cobertura_requisito", "value": "qa_cobertura_requisito" },
+          { "selected": false, "text": "qa_defectos", "value": "qa_defectos" },
+          { "selected": false, "text": "ai_audit_sessions", "value": "ai_audit_sessions" }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "Guía Rápida — Cómo Grafana lee datos de Supabase (QA_09)",
+      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 0 },
+      "options": {
+        "mode": "markdown",
+        "content": "- **Datasource activo:** `Supabase-AI-Audit-REST` (Infinity sobre HTTPS `443`, autenticado automáticamente con `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` desde `.env`).\n- **Cómo consultar cualquier tabla o vista:** Crea/edita un panel → elige el datasource **`Supabase-AI-Audit-REST`** → `Type: JSON`, `Parser: Backend`, `Source: URL` → URL: `${supabase_url}/rest/v1/<tabla_o_vista>?select=*` (puedes filtrar con sintaxis PostgREST, p. ej. `?nivel=eq.todos` o `&order=id.asc&limit=50`).\n- **Explorar tablas sin código:** Cambia el selector superior **`Explorar Tabla Supabase`** para inspeccionar al instante las tablas crudas al final de este tablero."
+      }
+    },
+    {
+      "id": 2,
+      "type": "row",
+      "title": "1. Resumen Ejecutivo IEEE 1061 (En Vivo desde Supabase)",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 4 }
+    },
+    {
+      "id": 3,
+      "type": "gauge",
+      "title": "D1 · TCA Global (Casos Aprobados)",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 5, "w": 5, "x": 0, "y": 5 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 70 },
+              { "color": "green", "value": 90 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_qa_d1_tca?nivel=eq.todos&select=tca_pct",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [{ "selector": "tca_pct", "text": "TCA %", "type": "number" }]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "D1 · Casos Ejecutados",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 5, "w": 4, "x": 5, "y": 5 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{ "color": "blue", "value": null }]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_qa_d1_tca?nivel=eq.todos&select=ejecutados",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [{ "selector": "ejecutados", "text": "Ejecutados", "type": "number" }]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "gauge",
+      "title": "D8 · Cobertura Requisitos (CRQ Revisada)",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 5, "w": 5, "x": 9, "y": 5 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 60 },
+              { "color": "green", "value": 85 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_qa_d8_crq?conjunto=eq.CRQ&select=crq_revisada_pct",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [{ "selector": "crq_revisada_pct", "text": "CRQ %", "type": "number" }]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "gauge",
+      "title": "D8 · Cobertura Requisitos Seguridad",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 5, "w": 5, "x": 14, "y": 5 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 80 },
+              { "color": "green", "value": 100 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_qa_d8_crq?conjunto=eq.CRQ_seg&select=crq_revisada_pct",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [{ "selector": "crq_revisada_pct", "text": "CRQ Seg %", "type": "number" }]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "D12 · TRIA Global (Corrección/Rechazo IA)",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 5, "w": 5, "x": 19, "y": 5 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 40 },
+              { "color": "orange", "value": 60 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_qa_d12_tria?integrante=eq.TODOS&select=tria_pct",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [{ "selector": "tria_pct", "text": "TRIA %", "type": "number" }]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "row",
+      "title": "2. D1 (Ejecución de Casos) y D8 (Cobertura de Requisitos)",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 10 }
+    },
+    {
+      "id": 9,
+      "type": "table",
+      "title": "D1 · Tasa de Casos Aprobados por Nivel (v_qa_d1_tca)",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 11 },
+      "fieldConfig": {
+        "defaults": { "custom": { "filterable": true } },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_qa_d1_tca?select=*",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [
+            { "selector": "ciclo", "text": "Ciclo", "type": "number" },
+            { "selector": "nivel", "text": "Nivel", "type": "string" },
+            { "selector": "aprobados", "text": "Aprobados", "type": "number" },
+            { "selector": "fallidos", "text": "Fallidos", "type": "number" },
+            { "selector": "rotos", "text": "Rotos", "type": "number" },
+            { "selector": "omitidos", "text": "Omitidos", "type": "number" },
+            { "selector": "ejecutados", "text": "Ejecutados", "type": "number" },
+            { "selector": "tca_pct", "text": "TCA %", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "D8 · Cobertura de Requisitos Propuesta vs. Revisada (v_qa_d8_crq)",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 11 },
+      "fieldConfig": {
+        "defaults": { "custom": { "filterable": true } },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_qa_d8_crq?select=*",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [
+            { "selector": "conjunto", "text": "Conjunto", "type": "string" },
+            { "selector": "requisitos", "text": "Requisitos", "type": "number" },
+            { "selector": "con_caso_propuesta", "text": "Con Caso (Prop.)", "type": "number" },
+            { "selector": "con_caso_revisada", "text": "Con Caso (Rev.)", "type": "number" },
+            { "selector": "crq_propuesta_pct", "text": "CRQ Prop. %", "type": "number" },
+            { "selector": "crq_revisada_pct", "text": "CRQ Rev. %", "type": "number" },
+            { "selector": "crq_directa_revisada_pct", "text": "CRQ Directa Rev. %", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "row",
+      "title": "3. D3 · Análisis de Pareto de Causas Raíz de Fallas",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 17 }
+    },
+    {
+      "id": 12,
+      "type": "barchart",
+      "title": "D3 · Frecuencia de Fallas por Causa Raíz (v_qa_d3_pareto)",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 18 },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Causa Raíz",
+        "showValue": "always"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_qa_d3_pareto?select=*",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [
+            { "selector": "causa_raiz", "text": "Causa Raíz", "type": "string" },
+            { "selector": "frecuencia", "text": "Fallas", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "table",
+      "title": "D3 · Tabla de Pareto (% Individual y Acumulado)",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 18 },
+      "fieldConfig": {
+        "defaults": { "custom": { "filterable": true } },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_qa_d3_pareto?select=*",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [
+            { "selector": "causa_raiz", "text": "Causa Raíz", "type": "string" },
+            { "selector": "frecuencia", "text": "Frecuencia", "type": "number" },
+            { "selector": "porcentaje", "text": "%", "type": "number" },
+            { "selector": "porcentaje_acumulado", "text": "% Acumulado", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "row",
+      "title": "4. D4 (Densidad de Defectos por Módulo) y D12 (Revisión Humana de IA - TRIA)",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 26 }
+    },
+    {
+      "id": 15,
+      "type": "table",
+      "title": "D4 · Densidad de Defectos por Módulo (v_qa_d4_ddm)",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 27 },
+      "fieldConfig": {
+        "defaults": { "custom": { "filterable": true } },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_qa_d4_ddm?select=*",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [
+            { "selector": "modulo", "text": "Módulo", "type": "string" },
+            { "selector": "ncloc", "text": "NCLOC", "type": "number" },
+            { "selector": "defectos", "text": "Defectos", "type": "number" },
+            { "selector": "defectos_seg", "text": "Def. Seguridad", "type": "number" },
+            { "selector": "ddm", "text": "DDM (por KLOC)", "type": "number" },
+            { "selector": "limite_superior", "text": "Límite Sup.", "type": "number" },
+            { "selector": "estado", "text": "Estado", "type": "string" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "table",
+      "title": "D12 · Tasa de Rechazo/Corrección IA por Integrante (v_qa_d12_tria)",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 27 },
+      "fieldConfig": {
+        "defaults": { "custom": { "filterable": true } },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/v_qa_d12_tria?select=*",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": [
+            { "selector": "integrante", "text": "Integrante", "type": "string" },
+            { "selector": "sesiones", "text": "Sesiones", "type": "number" },
+            { "selector": "salidas_revisadas", "text": "Revisadas", "type": "number" },
+            { "selector": "aceptadas", "text": "Aceptadas", "type": "number" },
+            { "selector": "corregidas", "text": "Corregidas", "type": "number" },
+            { "selector": "rechazadas", "text": "Rechazadas", "type": "number" },
+            { "selector": "tria_pct", "text": "TRIA %", "type": "number" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "row",
+      "title": "5. Explorador Interactivo de Tablas Supabase ($supabase_table)",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 34 }
+    },
+    {
+      "id": 18,
+      "type": "table",
+      "title": "Datos de la tabla public.$supabase_table (primeras 200 filas)",
+      "description": "Usa el menú desplegable 'Explorar Tabla Supabase' arriba para cambiar de tabla sin escribir código.",
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "supabase-ai-audit-rest" },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 35 },
+      "fieldConfig": {
+        "defaults": { "custom": { "filterable": true } },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "${supabase_url}/rest/v1/${supabase_table}?select=*&limit=200",
+          "url_options": { "method": "GET", "data": "" },
+          "columns": []
+        }
+      ]
+    }
+  ]
+}

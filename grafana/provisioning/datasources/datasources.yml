@@ -71,3 +71,38 @@ datasources:
       connMaxLifetime: 14400
     secureJsonData:
       password: ${MYSQL_ROOT_PASSWORD}
+
+  # 7. Supabase PostgREST over HTTPS (port 443 — works on firewalled networks)
+  - name: Supabase-AI-Audit-REST
+    uid: supabase-ai-audit-rest
+    type: yesoreyeram-infinity-datasource
+    access: proxy
+    editable: true
+    jsonData:
+      auth_method: none
+      allowedHosts:
+        - ${SUPABASE_URL}
+      httpHeaderName1: apikey
+      httpHeaderName2: Authorization
+      httpHeaderName3: Accept
+    secureJsonData:
+      httpHeaderValue1: ${SUPABASE_SERVICE_ROLE_KEY}
+      httpHeaderValue2: Bearer ${SUPABASE_SERVICE_ROLE_KEY}
+      httpHeaderValue3: application/json
+
+  # 8. Optional: Direct Supabase PostgreSQL (if outbound port 5432 is open)
+  - name: Supabase-AI-Audit
+    uid: supabase-ai-audit
+    type: postgres
+    url: ${SUPABASE_DB_HOST}:${SUPABASE_DB_PORT}
+    user: ${SUPABASE_DB_USER}
+    editable: true
+    jsonData:
+      database: ${SUPABASE_DB_NAME}
+      sslmode: require
+      postgresVersion: 1700
+      maxOpenConns: 10
+      maxIdleConns: 5
+      connMaxLifetime: 14400
+    secureJsonData:
+      password: ${SUPABASE_DB_PASSWORD}

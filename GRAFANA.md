@@ -69,6 +69,16 @@ Grafana's official Jira plugin requires a paid Enterprise license, so this setup
    `https://docs.google.com/spreadsheets/d/<SPREADSHEET_ID>/edit`
 4. Paste it into the **`Google Sheet ID (IEEE 1061)`** variable at the top of **`QA Live Integrations`** and edit the panel's `Range` (e.g., `Metricas_IEEE_1061!A1:G30`).
 
+### D. Supabase (HTTPS REST API) — QA Metrics (`IEEE 1061`) & AI Audit (`ADLCDSQ`)
+1. Credentials for project **`QA_09`** (`https://fqljmasgrbpqdqzvrwdi.supabase.co`) are configured in `.env` via `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (uses HTTPS port `443` via the `Supabase-AI-Audit-REST` Infinity datasource, so it works even when outbound PostgreSQL port `5432` is blocked).
+2. Start or recreate Grafana (`docker compose up -d --force-recreate grafana`).
+3. Open either pre-wired live dashboard under **`Dashboards -> QA - ISO 25010`**:
+   - **`QA Metrics — Supabase Live (IEEE 1061 · D1/D3/D4/D8/D12)`**: live KPIs, Pareto chart, tables for views `v_qa_d1_tca`, `v_qa_d3_pareto`, `v_qa_d4_ddm`, `v_qa_d8_crq`, `v_qa_d12_tria`, plus a no-code **`Explorar Tabla Supabase`** dropdown to browse any `qa_*` table.
+   - **`AI Audit & Governance (ADLCDSQ · Supabase)`**: audited AI sessions (`v_ai_audit_kpis`, `v_ai_audit_by_member`, `v_ai_audit_tool_usage`, `v_ai_audit_flagged`, `ai_audit_risks`).
+4. **How to query any new Supabase table or view in a panel:**
+   - Select datasource **`Supabase-AI-Audit-REST`** (`Type: JSON`, `Parser: Backend`, `Source: URL`, `Format: Table`).
+   - Set URL to `${supabase_url}/rest/v1/<table_or_view>?select=*` (supports standard PostgREST filters such as `?nivel=eq.todos` or `&limit=100`).
+
 ---
 
 ## 4. Integrating Grafana *Back Into* the Jira Cloud Ecosystem
@@ -98,5 +108,7 @@ grafana/
 │       └── dashboards.yml                # Auto-loads dashboards with allowUiUpdates: true
 └── dashboards/
     ├── qa-governance-demo-editable.json  # Ready-to-demo editable ISO 25010 / IEEE 1061 / 1044 dashboard
-    └── qa-live-integrations.json         # Pre-wired to live SonarQube, Allure, Jira Cloud & Google Sheets
+    ├── qa-live-integrations.json         # Pre-wired to live SonarQube, Allure, Jira Cloud & Google Sheets
+    ├── supabase-qa-metrics.json          # Live Supabase QA metrics (D1, D3, D4, D8, D12) + table explorer
+    └── ai-audit-governance.json          # Live Supabase AI Audit & Governance dashboard
 ```
