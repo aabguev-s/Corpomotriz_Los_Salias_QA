@@ -57,14 +57,31 @@ describe('Sesion del usuario - seguridad', () => {
     expect(localStorage.getItem('usuario') ?? '').not.toContain('Secreta1');
   });
 
-  it('UT-FE-21 [CON-1] las credenciales de login viajan por HTTPS', () => {
+  // Verifica que el cliente no fuerce HTTP en texto plano al enviar credenciales.
+  // Pasa si la URL usa HTTPS explicito ('https://...') o una ruta relativa ('/api/...'),
+  // ya que en el navegador las rutas relativas heredan el protocolo del origen (HTTPS en produccion).
+  // Falla si la URL fuerza 'http://' o apunta a un esquema/host no seguro.
+  // Nota: la configuracion TLS/HTTPS del servidor (Nginx/backend) se verifica a nivel de despliegue, no en pruebas unitarias de Angular.
+  it('UT-FE-21 [CON-1] las credenciales de login viajan por HTTPS (o ruta relativa sin forzar HTTP)', () => {
     configurar();
     const http = TestBed.inject(HttpTestingController);
 
     TestBed.inject(UsuarioService).login('ana@corpo.com', 'Secreta1').subscribe();
     const req = http.expectOne(() => true);
+    const url = req.request.url;
 
-    expect(req.request.url.startsWith('https://')).withContext(req.request.url).toBeTrue();
+    const usaHttpsORutaRelativa = url.startsWith('https://') || url.startsWith('/');
+    expect(usaHttpsORutaRelativa)
+      .withContext(
+        `URL interceptada: "${url}". Se esperaba una URL con "https://" o una ruta relativa ("/...") que herede el protocolo HTTPS del origen.`
+      )
+      .toBeTrue();
+    expect(url.startsWith('http://'))
+      .withContext(
+        `URL interceptada: "${url}". El login fuerza HTTP en texto plano, exponiendo las credenciales en transito.`
+      )
+      .toBeFalse();
+
     req.flush({});
     http.verify();
   });

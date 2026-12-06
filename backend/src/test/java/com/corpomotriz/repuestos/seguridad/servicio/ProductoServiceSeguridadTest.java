@@ -8,6 +8,7 @@ import com.corpomotriz.repuestos.repository.ProductoRepository;
 import com.corpomotriz.repuestos.repository.ProveedorRepository;
 import com.corpomotriz.repuestos.repository.UsuarioRepository;
 import com.corpomotriz.repuestos.service.ProductoService;
+import io.qameta.allure.Description;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -29,6 +30,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -118,13 +120,25 @@ class ProductoServiceSeguridadTest {
 
     @Test
     @DisplayName("UT-SRV-28 [INT-1] Un producto con nombre ya existente se rechaza (RN-112-1)")
+    @Description("Verifica RN-112-1: al intentar crear un producto con un nombre ya registrado ('Filtro'), "
+            + "ProductoService.createProducto() debe rechazar la operacion lanzando una excepcion y sin llamar a productoRepository.save(). "
+            + "Pasa si el servicio valida unicidad y rechaza el duplicado; "
+            + "falla si el servicio acepta nombres repetidos y persiste el producto sin lanzar excepcion.")
     void nombreDuplicadoRechazado() {
-        when(productoRepository.findAll()).thenReturn(List.of(
-                Producto.builder().id(7L).nombre("Filtro").precio(new BigDecimal("20.00")).cantidad(3).build()));
+        Producto existente = Producto.builder()
+                .id(7L)
+                .nombre("Filtro")
+                .precio(new BigDecimal("20.00"))
+                .cantidad(3)
+                .build();
+        when(productoRepository.findAll()).thenReturn(List.of(existente));
 
-        Throwable error = catchThrowable(() -> productoService.createProducto(dto("Filtro", "25.50", 10, 5)));
-
-        assertThat(error).isNotNull();
+        assertThatThrownBy(() -> productoService.createProducto(dto("Filtro", "25.50", 10, 5)))
+                .as("RN-112-1: ProductoService.createProducto() acepto crear un producto con nombre duplicado "
+                        + "('Filtro', ya existente con id=7) sin lanzar excepcion. "
+                        + "El servicio no valida nombres repetidos antes de guardar en base de datos.")
+                .isInstanceOf(RuntimeException.class);
+        verify(productoRepository, never()).save(any());
     }
 
     @Test

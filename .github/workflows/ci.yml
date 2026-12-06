@@ -289,8 +289,21 @@ jobs:
           mkdir -p allure-results
 
           if [ -f frontend-junit/frontend-junit.xml ]; then
-            sed 's/<testsuite name="[^"]*"/<testsuite name="Frontend - Angular (Jasmine\/Karma)"/' \
-              frontend-junit/frontend-junit.xml > allure-results/frontend-junit.xml
+            python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          tree = ET.parse("frontend-junit/frontend-junit.xml")
+          root = tree.getroot()
+          if root.tag == "testsuite":
+              root.set("name", "Frontend - Angular (Jasmine/Karma)")
+          for failure in root.iter("failure"):
+              if not failure.get("message"):
+                  lines = (failure.text or "").strip().splitlines()
+                  failure.set("message", lines[0] if lines else "Assertion failed")
+              if not failure.get("type"):
+                  failure.set("type", "AssertionError")
+          tree.write("allure-results/frontend-junit.xml", encoding="utf-8", xml_declaration=True)
+          PY
           fi
 
           cp .github/allure/categories.json allure-results/categories.json
