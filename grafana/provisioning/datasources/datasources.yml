@@ -6,7 +6,7 @@ datasources:
     uid: qa-demo-inline
     type: yesoreyeram-infinity-datasource
     access: proxy
-    isDefault: true
+    isDefault: false
     editable: true
     jsonData:
       global_queries: []
@@ -17,9 +17,10 @@ datasources:
     type: yesoreyeram-infinity-datasource
     access: proxy
     editable: true
+    basicAuth: true
+    basicAuthUser: ${JIRA_USER_EMAIL}
     jsonData:
       auth_method: basicAuth
-      basicAuthUser: ${JIRA_USER_EMAIL}
       allowedHosts:
         - ${JIRA_BASE_URL}
       customHeaders:
@@ -77,6 +78,7 @@ datasources:
     uid: supabase-ai-audit-rest
     type: yesoreyeram-infinity-datasource
     access: proxy
+    isDefault: true
     editable: true
     jsonData:
       auth_method: none
