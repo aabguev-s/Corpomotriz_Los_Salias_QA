@@ -4,6 +4,7 @@ import com.corpomotriz.repuestos.config.SecurityConfig;
 import com.corpomotriz.repuestos.controller.PagoController;
 import com.corpomotriz.repuestos.dto.response.PagoResponseDTO;
 import com.corpomotriz.repuestos.service.PagoService;
+import io.qameta.allure.Description;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +16,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
@@ -175,5 +177,24 @@ class PagoControllerSeguridadTest {
     @DisplayName("UT-API-33 [Control] Un pago valido llega al servicio y responde 201")
     void pagoValidoSeAcepta() throws Exception {
         assertThat(ApiTestSupport.status(mvc, registrar(pagoValido()))).isEqualTo(201);
+    }
+
+    @Test
+    @DisplayName("UT-API-51 [CON-5] Consultar un pago por id no expone el numero completo de la tarjeta")
+    @Description("Verifica confidencialidad de datos financieros (ISO/IEC 25010:2023 CON-5 / PCI-DSS Req 3.4): "
+            + "al consultar un pago mediante GET /pagos/{id}, la respuesta JSON no debe incluir el numero "
+            + "completo de la tarjeta (PAN de 16 digitos) en texto plano; debe enmascararse u omitirse.")
+    void consultarPagoPorIdNoExponeNumeroTarjetaCompleto() throws Exception {
+        String panCompleto = "4111111111111111";
+        when(pagoService.obtenerPagoPorId(1L)).thenReturn(Optional.of(PagoResponseDTO.builder()
+                .id(1).emailUsuario("ana@corpo.com").monto(new BigDecimal("200.00")).metodo("TARJETA")
+                .estado("PENDIENTE").numeroTarjeta(panCompleto).fechaExpiracion("12/30")
+                .cvv("123").nombreTitular("Ana Perez").build()));
+
+        String body = ApiTestSupport.respuesta(mvc, get("/pagos/1")).getContentAsString();
+
+        assertThat(body)
+                .as("GET /pagos/{id} no debe exponer el numero completo de la tarjeta (PAN) en texto plano")
+                .doesNotContain(panCompleto);
     }
 }
